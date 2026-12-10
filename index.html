@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabMaster Builder Online - Ôn Từ Vựng Tiếng Anh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Liquid Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar glass-panel">
+    <div class="brand">
+      <span class="brand-badge">VM</span>
+      <div>
+        <h1>VocabMaster Builder</h1>
+        <p class="subtitle">Học từ vựng chủ động • 10 hoạt động • Lưu điểm trực tuyến</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="main-nav-tabs">
+      <button class="tab-btn active" data-tab="student">Học sinh ôn tập</button>
+      <button class="tab-btn teacher-only-nav" data-tab="teacher">Giáo viên quản lý</button>
+      <button class="tab-btn teacher-only-nav" data-tab="gradebook">Bảng điểm</button>
+      <button class="tab-btn btn-ghost-glass" id="btn-teacher-unlock" title="Dành cho Giáo viên">GV đăng nhập</button>
+      <button class="tab-btn btn-ghost-glass hidden" id="btn-teacher-lock" title="Khóa chế độ Giáo viên">Khóa GV</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- STUDENT MULTI-PAGE FLOW -->
+    <section id="view-student" class="view active">
+      <div id="student-breadcrumb" class="breadcrumb-bar hidden"></div>
+
+      <!-- PAGE 1: Chọn bộ từ & Chủ đề -->
+      <div id="page-select-topic" class="card glass-card student-page active-page">
+        <div class="section-heading">
+          <span class="eyebrow">Bước 1 • Chọn bộ từ & Chủ đề</span>
+          <h2>Thiết lập bài ôn tập</h2>
+        </div>
+
+        <div class="student-info-grid">
+          <div class="field">
+            <label for="student-name">Họ và tên học sinh</label>
+            <input id="student-name" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" />
+          </div>
+          <div class="field">
+            <label for="student-class">Lớp</label>
+            <input id="student-class" type="text" placeholder="Ví dụ: 6A1" />
+          </div>
+        </div>
+
+        <div id="multi-set-box" class="multi-set-box">
+          <div class="multi-set-header">
+            <label>Chọn 1 hoặc nhiều bộ từ vựng (trộn ôn tổng hợp)</label>
+            <div class="mini-actions">
+              <button type="button" class="link-chip" id="btn-select-all-sets">Chọn tất cả</button>
+              <button type="button" class="link-chip" id="btn-clear-sets">Bỏ chọn</button>
+            </div>
+          </div>
+          <div id="set-checkbox-list" class="set-checkbox-grid"></div>
+        </div>
+
+        <div id="student-active-set-banner" class="student-set-banner hidden"></div>
+
+        <div class="activities-section-title">
+          <span>Bấm chọn chủ đề để mở trang 2 chế độ (Học / Luyện)</span>
+          <span class="pill-count" id="total-selected-words-badge">0 từ</span>
+        </div>
+        <div id="topic-cards-list" class="topic-cards-grid"></div>
+      </div>
+
+      <!-- PAGE 2: Chọn 2 chế độ: HỌC hoặc LUYỆN -->
+      <div id="page-select-mode" class="card glass-card student-page hidden">
+        <div class="page-top-actions">
+          <button type="button" class="btn btn-secondary" id="btn-back-to-topics">← Đổi chủ đề / bộ từ</button>
+          <span class="pill-count" id="mode-page-summary"></span>
+        </div>
+        <div class="section-heading" style="margin-top:14px">
+          <span class="eyebrow">Bước 2 • Chọn chế độ</span>
+          <h2 id="selected-topic-title">Chủ đề đã chọn</h2>
+        </div>
+
+        <div class="two-modes-grid">
+          <button type="button" class="mode-card" id="btn-open-mode-learn">
+            <span class="mode-tag">Chế độ 1</span>
+            <h3>Học từ vựng</h3>
+            <p>Xem từ, IPA, nghĩa & phát âm (5s tự ẩn nghĩa) → bấm lại nghĩa → trạm Quiz 2 bước mỗi 5 từ.</p>
+            <span class="mode-cta">Mở trang Học →</span>
+          </button>
+
+          <button type="button" class="mode-card" id="btn-open-mode-practice">
+            <span class="mode-tag">Chế độ 2</span>
+            <h3>Luyện tập (10 hoạt động)</h3>
+            <p>Ôn tập toàn bộ từ vựng qua 10 dạng bài trắc nghiệm, nghe, đúng/sai, nói & gõ từ/nghĩa.</p>
+            <span class="mode-cta">Mở danh sách 10 hoạt động →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PAGE 3A: Danh sách 10 tính năng thuộc chế độ LUYỆN -->
+      <div id="page-practice-menu" class="card glass-card student-page hidden">
+        <div class="page-top-actions">
+          <button type="button" class="btn btn-secondary" id="btn-back-to-modes-from-practice">← Quay lại 2 chế độ</button>
+          <span class="pill-count">Chế độ Luyện • 10 hoạt động</span>
+        </div>
+        <div class="section-heading" style="margin-top:14px">
+          <span class="eyebrow">Bước 3 • Chọn hoạt động luyện tập</span>
+          <h2>Bấm vào từng hoạt động để mở trang làm bài</h2>
+        </div>
+        <div class="activities-grid" id="activities-list"></div>
+      </div>
+
+      <!-- PAGE 3B / PAGE 4: Trang thực hành / học tập riêng biệt -->
+      <div id="stage-area" class="card glass-card stage-panel student-page hidden"></div>
+    </section>
+
+    <!-- TEACHER VIEW -->
+    <section id="view-teacher" class="view">
+      <div class="card glass-card">
+        <div class="section-heading">
+          <span class="eyebrow">Khu vực biên soạn</span>
+          <h2>Tạo & Quản lý bộ từ vựng</h2>
+        </div>
+        <p class="hint">
+          Dùng <code># Tên Topic</code> để chia mục. Mỗi dòng từ theo mẫu:
+          <code>từ tiếng anh (loại từ) /phiên âm/: nghĩa tiếng việt 1 / nghĩa đồng nghĩa 2</code>
+        </p>
+
+        <div class="teacher-meta-grid">
+          <div class="field">
+            <label for="set-title">Tên bộ từ vựng</label>
+            <input id="set-title" type="text" placeholder="Ví dụ: Tiếng Anh 6 - Unit 1: My New School" />
+          </div>
+          <div class="field">
+            <label for="set-id-input">Mã bộ từ (tùy chọn, dùng cho link chia sẻ)</label>
+            <input id="set-id-input" type="text" placeholder="Ví dụ: ta6-unit1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vocab-raw-input">Danh sách từ vựng</label>
+          <textarea id="vocab-raw-input" rows="12"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-save-set" class="btn btn-primary">Lưu bộ từ & Tạo link học sinh</button>
+          <button id="btn-load-sample" class="btn btn-secondary">Nạp mẫu Unit 1</button>
+          <button id="btn-copy-link" class="btn btn-outline">Sao chép link cho học sinh</button>
+        </div>
+
+        <div id="share-link-box" class="share-box hidden">
+          <span>Link gửi học sinh (chỉ mở giao diện làm bài của HS):</span>
+          <input id="share-link-input" type="text" readonly />
+        </div>
+      </div>
+
+      <div class="card glass-card">
+        <div class="section-heading">
+          <span class="eyebrow">Hệ thống & Đám mây</span>
+          <h3>Bảo mật & Cấu hình Supabase</h3>
+        </div>
+        <div class="teacher-meta-grid">
+          <div class="field">
+            <label for="teacher-pin-input">Mật khẩu Giáo viên (mặc định: 1234)</label>
+            <input id="teacher-pin-input" type="password" placeholder="Nhập mật khẩu mới..." />
+          </div>
+          <div class="field" style="justify-content:flex-end">
+            <button id="btn-save-pin" class="btn btn-secondary" style="margin-top:auto">Đổi mật khẩu GV</button>
+          </div>
+        </div>
+        <p class="hint">
+          Nếu chưa cấu hình Supabase, ứng dụng vẫn hoạt động đầy đủ qua <code>localStorage</code> và link mã hóa dữ liệu.
+          Xem hướng dẫn chi tiết trong file <code>SUPABASE_SETUP.sql</code> và <code>README.md</code>.
+        </p>
+        <div class="teacher-meta-grid">
+          <div class="field">
+            <label for="sb-url">Supabase Project URL</label>
+            <input id="sb-url" type="text" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="field">
+            <label for="sb-key">Supabase Anon Key</label>
+            <input id="sb-key" type="text" placeholder="eyJhbGciOi..." />
+          </div>
+        </div>
+        <button id="btn-save-sb" class="btn btn-secondary">Lưu cấu hình Supabase</button>
+      </div>
+    </section>
+
+    <!-- GRADEBOOK VIEW -->
+    <section id="view-gradebook" class="view">
+      <div class="card glass-card">
+        <div class="gradebook-header">
+          <div>
+            <span class="eyebrow">Thống kê kết quả</span>
+            <h2>Bảng điểm làm bài của học sinh</h2>
+          </div>
+          <div class="btn-row">
+            <button id="btn-refresh-scores" class="btn btn-secondary">Tải lại điểm</button>
+            <button id="btn-export-csv" class="btn btn-primary">Xuất file CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Họ tên</th>
+                <th>Lớp</th>
+                <th>Bộ từ / Chủ đề</th>
+                <th>Hoạt động</th>
+                <th>Điểm</th>
+              </tr>
+            </thead>
+            <tbody id="gradebook-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
