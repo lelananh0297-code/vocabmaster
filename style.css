@@ -1050,3 +1050,128 @@ tbody tr:hover {
     transform: translateY(88vh) rotate(540deg);
   }
 }
+
+/* Livelier Visual Polish & Dynamic Micro-interactions (v7) */
+.brand-badge {
+  animation: badgeFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+.topic-card-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.topic-card-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.topic-card-btn:hover::before {
+  transform: translateX(120%);
+}
+
+.mode-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -25%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.24), transparent 70%);
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+
+.mode-card:hover::after {
+  transform: scale(1.25);
+}
+
+.prompt-box {
+  animation: promptPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes promptPopIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.option-btn {
+  position: relative;
+}
+
+.option-btn:active {
+  transform: scale(0.98);
+}
+
+.feedback {
+  animation: feedbackSlide 0.25s ease;
+}
+
+@keyframes feedbackSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.summary-trophy {
+  animation: trophyBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes trophyBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.06); }
+}
+
+/* Saved Sets Manager in Teacher View (v8) */
+.saved-sets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.saved-set-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(216, 180, 254, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-set-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.saved-set-sub {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+
+.saved-set-preview {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.55);
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(216, 180, 254, 0.35);
+}
