@@ -1,4 +1,4 @@
-const SAMPLE_TEXT = `# Unit 1: My New School
+const SAMPLE_TEXT = `# Unit 1: My New School - School things & Equipment
 calculator (n) /ˈkælkjuleɪtə/: máy tính cầm tay
 compass (n) /ˈkʌmpəs/: com-pa
 pencil sharpener (n): gọt bút chì
@@ -8,13 +8,15 @@ school bag (n): cặp sách
 uniform (n): đồng phục
 notebook (n): cuốn vở ghi / vở
 dictionary (n): từ điển
+
+# Unit 1: My New School - Subjects & Places
 science (n): môn khoa học
 history (n): môn lịch sử
 geography (n): môn địa lý
 library (n): thư viện
 playground (n): sân chơi`;
 
-const SAMPLE_TEXT_2 = `# Unit 2: My House
+const SAMPLE_TEXT_2 = `# Unit 2: My House - Types of House & Rooms
 town house (n) /ˈtaʊn haʊs/: nhà phố
 country house (n) /ˌkʌntri ˈhaʊs/: nhà ở vùng quê
 flat (n) /flæt/: căn hộ
@@ -22,6 +24,8 @@ villa (n): biệt thự
 living room (n): phòng khách
 bedroom (n): phòng ngủ
 kitchen (n): phòng bếp
+
+# Unit 2: My House - Furniture
 cupboard (n) /ˈkʌbəd/: tủ đựng bát đĩa
 wardrobe (n) /ˈwɔːdrəʊb/: tủ quần áo
 dishwasher (n) /ˈdɪʃwɒʃə/: máy rửa bát
@@ -52,8 +56,8 @@ let state = {
   sets: [],
   selectedSetIds: [],
   activeTopic: "__ALL__",
-  studentPage: "topic",
-  returnPageFromStage: "mode",
+  studentPage: "topic", // "topic" | "mode" | "practice-menu" | "stage"
+  returnPageFromStage: "mode", // "mode" | "practice-menu"
   scores: [],
   sb: { url: "", key: "" },
   session: null
@@ -127,9 +131,7 @@ function parseVocabularyText(rawText) {
     const line = rawLine.trim();
     if (!line) continue;
     if (line.startsWith("#") || /^unit\s+\d+/i.test(line)) {
-      const cleanHeader = line.replace(/^#+\s*/, "").trim();
-      const unitMatch = cleanHeader.match(/^(unit\s+\d+\s*:[^\-–—]+)/i);
-      currentTopic = unitMatch ? unitMatch[1].trim() : cleanHeader;
+      currentTopic = line.replace(/^#+\s*/, "").trim();
       continue;
     }
     const colonIdx = line.indexOf(":");
@@ -175,6 +177,8 @@ function speakWord(word) {
   window.speechSynthesis.speak(utter);
 }
 
+
+/* Web Audio API Sound Effects & Score Pop Animations */
 let audioCtx = null;
 
 function getAudioContext() {
@@ -192,7 +196,7 @@ function playCorrectSound() {
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const notes = [659.25, 880, 1174.66];
+  const notes = [659.25, 880, 1174.66]; // E5 -> A5 -> D6 crisp tick-chime
   notes.forEach((freq, idx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -416,15 +420,15 @@ async function fetchSetFromSupabase(setId) {
 }
 
 async function saveSetToSupabase(setObj) {
-  if (!state.sb.url || !state.sb.key) return { ok: false, error: "Chưa cấu hình Supabase" };
+  if (!state.sb.url || !state.sb.key) return;
   try {
-    const res = await fetch(`${state.sb.url}/rest/v1/vocab_sets?on_conflict=id`, {
+    await fetch(`${state.sb.url}/rest/v1/vocab_sets`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         apikey: state.sb.key,
         Authorization: `Bearer ${state.sb.key}`,
-        Prefer: "resolution=merge-duplicates,return=representation"
+        Prefer: "resolution=merge-duplicates"
       },
       body: JSON.stringify({
         id: setObj.id,
@@ -433,48 +437,8 @@ async function saveSetToSupabase(setObj) {
         items: setObj.items
       })
     });
-    if (!res.ok) {
-      const errText = await res.text();
-      return { ok: false, error: `HTTP ${res.status} - ${errText}` };
-    }
-    return { ok: true };
   } catch (err) {
     console.warn("Lỗi lưu bộ từ lên Supabase:", err);
-    return { ok: false, error: err.message || "Lỗi mạng" };
-  }
-}
-
-async function fetchAllSetsFromSupabase() {
-  if (!state.sb.url || !state.sb.key) return;
-  try {
-    const res = await fetch(`${state.sb.url}/rest/v1/vocab_sets?select=*&order=updated_at.desc`, {
-      headers: {
-        apikey: state.sb.key,
-        Authorization: `Bearer ${state.sb.key}`
-      }
-    });
-    if (!res.ok) return;
-    const rows = await res.json();
-    if (!Array.isArray(rows)) return;
-    rows.forEach(row => {
-      const items = Array.isArray(row.items) && row.items.length
-        ? row.items
-        : parseVocabularyText(row.raw_text || "");
-      const loadedSet = {
-        id: row.id,
-        title: row.title || row.id,
-        rawText: row.raw_text || "",
-        items
-      };
-      const idx = state.sets.findIndex(s => s.id === loadedSet.id);
-      if (idx >= 0) state.sets[idx] = loadedSet;
-      else state.sets.push(loadedSet);
-    });
-    localStorage.setItem(STORAGE_SETS_KEY, JSON.stringify(state.sets));
-    renderSetAndTopicCards();
-    renderSavedSetsManager();
-  } catch (err) {
-    console.warn("Lỗi tải danh sách bộ từ từ Supabase:", err);
   }
 }
 
@@ -1326,13 +1290,12 @@ function exportScoresCsv() {
 function buildShareLink(setObj) {
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   const idsToShare = state.selectedSetIds.length ? state.selectedSetIds : [setObj.id];
-  const setsPayload = state.sets.filter(s => idsToShare.includes(s.id));
-  const payloadToEncode = setsPayload.length ? setsPayload : [setObj];
-  const jsonStr = JSON.stringify(payloadToEncode);
-  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
   if (state.sb.url && state.sb.key) {
-    return `${baseUrl}?sets=${encodeURIComponent(idsToShare.join(","))}#data=${encodeURIComponent(b64)}`;
+    return `${baseUrl}?sets=${encodeURIComponent(idsToShare.join(","))}`;
   }
+  const setsPayload = state.sets.filter(s => idsToShare.includes(s.id));
+  const jsonStr = JSON.stringify(setsPayload.length ? setsPayload : [setObj]);
+  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
   return `${baseUrl}#data=${encodeURIComponent(b64)}`;
 }
 
@@ -1392,22 +1355,13 @@ function initEvents() {
       state.selectedSetIds.push(id);
     }
     localStorage.setItem(STORAGE_SETS_KEY, JSON.stringify(state.sets));
-    const sbResult = await saveSetToSupabase(newSet);
+    await saveSetToSupabase(newSet);
 
     renderSetAndTopicCards();
-    renderSavedSetsManager();
     const link = buildShareLink(newSet);
     document.getElementById("share-link-input").value = link;
     document.getElementById("share-link-box").classList.remove("hidden");
-    if (state.sb.url && state.sb.key) {
-      if (sbResult.ok) {
-        alert(`Đã lưu bộ từ "${title}" (${items.length} từ) lên máy và Supabase!`);
-      } else {
-        alert(`Đã lưu trên máy này, nhưng lưu lên Supabase gặp lỗi: ${sbResult.error}. Link chia sẻ vẫn nhúng sẵn dữ liệu bộ từ để mở trên máy khác.`);
-      }
-    } else {
-      alert(`Đã lưu bộ từ "${title}" (${items.length} từ)! Link chia sẻ đã nhúng dữ liệu để mở được trên máy tính khác.`);
-    }
+    alert(`Đã lưu bộ từ "${title}" (${items.length} từ)!`);
   });
 
   document.getElementById("btn-copy-link").addEventListener("click", () => {
@@ -1461,143 +1415,13 @@ function initEvents() {
   });
 }
 
-function isNextButtonVisible(btnId) {
-  const btn = document.getElementById(btnId);
-  if (!btn) return false;
-  const wrap = btn.closest(".btn-row");
-  if (wrap && wrap.classList.contains("hidden")) return false;
-  return !btn.disabled && btn.offsetParent !== null;
-}
-
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter") return;
-  const activeTag = document.activeElement ? document.activeElement.tagName : "";
-  if (activeTag === "TEXTAREA" || activeTag === "SELECT") return;
-
-  const inputIds = ["text-ans", "recall-input", "qtype-input"];
-  const focusedInput = inputIds.find(id => document.activeElement && document.activeElement.id === id);
-  if (focusedInput) {
-    const nextMap = {
-      "text-ans": "btn-next-q",
-      "recall-input": "btn-recall-next",
-      "qtype-input": "btn-qtype-next"
-    };
-    const nextBtn = document.getElementById(nextMap[focusedInput]);
-    const wrap = nextBtn ? nextBtn.closest(".btn-row") : null;
-    if (nextBtn && wrap && !wrap.classList.contains("hidden")) {
-      e.preventDefault();
-      nextBtn.click();
-    }
-    return;
-  }
-
-  const candidateNextButtons = ["btn-next-q", "btn-recall-next", "btn-mcq-next", "btn-qtype-next"];
-  for (const id of candidateNextButtons) {
-    if (isNextButtonVisible(id)) {
-      e.preventDefault();
-      document.getElementById(id).click();
-      break;
-    }
-  }
-});
-
-function renderSavedSetsManager() {
-  const container = document.getElementById("saved-sets-list");
-  if (!container) return;
-  container.innerHTML = "";
-
-  if (!state.sets.length) {
-    container.innerHTML = `<p class="hint">Chưa có bộ từ nào được lưu.</p>`;
-    return;
-  }
-
-  state.sets.forEach(s => {
-    const topics = [...new Set((s.items || []).map(i => i.topic))];
-    const card = document.createElement("div");
-    card.className = "saved-set-card";
-    card.innerHTML = `
-      <div class="saved-set-head">
-        <div>
-          <div class="saved-set-title">${escapeHtml(s.title)}</div>
-          <div class="saved-set-sub">Mã: <code>${escapeHtml(s.id)}</code> • ${s.items.length} từ • ${topics.length} chủ đề</div>
-        </div>
-      </div>
-      <div class="saved-set-preview">${escapeHtml((s.items || []).slice(0, 6).map(i => `${i.word}: ${i.meaning}`).join(" | "))}${s.items.length > 6 ? " ..." : ""}</div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary btn-edit-set" data-set-id="${escapeHtml(s.id)}">Xem & Sửa</button>
-        <button type="button" class="btn btn-outline btn-link-set" data-set-id="${escapeHtml(s.id)}">Lấy link HS</button>
-        <button type="button" class="btn btn-danger btn-del-set" data-set-id="${escapeHtml(s.id)}">Xóa</button>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-
-  container.querySelectorAll(".btn-edit-set").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = state.sets.find(x => x.id === btn.dataset.setId);
-      if (!target) return;
-      document.getElementById("set-title").value = target.title;
-      document.getElementById("set-id-input").value = target.id;
-      const reconstructed = target.rawText && target.rawText.trim()
-        ? target.rawText
-        : target.items.map(it => `# ${it.topic}\n${it.word}${it.pos ? ` (${it.pos})` : ""}${it.ipa ? ` ${it.ipa}` : ""}: ${it.meaning}`).join("\n");
-      document.getElementById("vocab-raw-input").value = reconstructed;
-      document.getElementById("vocab-raw-input").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  });
-
-  container.querySelectorAll(".btn-link-set").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = state.sets.find(x => x.id === btn.dataset.setId);
-      if (!target) return;
-      state.selectedSetIds = [target.id];
-      renderSetAndTopicCards();
-      const link = buildShareLink(target);
-      document.getElementById("share-link-input").value = link;
-      document.getElementById("share-link-box").classList.remove("hidden");
-      navigator.clipboard?.writeText(link);
-      alert(`Đã tạo & sao chép link học sinh cho "${target.title}"!`);
-    });
-  });
-
-  container.querySelectorAll(".btn-del-set").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.setId;
-      const target = state.sets.find(x => x.id === id);
-      if (!target) return;
-      if (!confirm(`Xóa bộ từ "${target.title}"?`)) return;
-      state.sets = state.sets.filter(x => x.id !== id);
-      state.selectedSetIds = state.selectedSetIds.filter(x => x !== id);
-      if (!state.selectedSetIds.length && state.sets.length) {
-        state.selectedSetIds = [state.sets[0].id];
-      }
-      localStorage.setItem(STORAGE_SETS_KEY, JSON.stringify(state.sets));
-      if (state.sb.url && state.sb.key) {
-        try {
-          await fetch(`${state.sb.url}/rest/v1/vocab_sets?id=eq.${encodeURIComponent(id)}`, {
-            method: "DELETE",
-            headers: {
-              apikey: state.sb.key,
-              Authorization: `Bearer ${state.sb.key}`
-            }
-          });
-        } catch (_) {}
-      }
-      renderSetAndTopicCards();
-      renderSavedSetsManager();
-    });
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   loadInitialData();
   document.getElementById("vocab-raw-input").value = SAMPLE_TEXT;
   document.getElementById("set-title").value = "Tiếng Anh 6 - Unit 1: My New School";
   document.getElementById("set-id-input").value = "ta6-unit1";
   renderSetAndTopicCards();
-  renderSavedSetsManager();
   renderGradebook();
-  fetchAllSetsFromSupabase();
   setStudentPage("topic");
   initEvents();
   applyRoleVisibility();
