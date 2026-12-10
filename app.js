@@ -52,8 +52,8 @@ let state = {
   sets: [],
   selectedSetIds: [],
   activeTopic: "__ALL__",
-  studentPage: "topic", // "topic" | "mode" | "practice-menu" | "stage"
-  returnPageFromStage: "mode", // "mode" | "practice-menu"
+  studentPage: "topic",
+  returnPageFromStage: "mode",
   scores: [],
   sb: { url: "", key: "" },
   session: null
@@ -175,8 +175,6 @@ function speakWord(word) {
   window.speechSynthesis.speak(utter);
 }
 
-
-/* Web Audio API Sound Effects & Score Pop Animations */
 let audioCtx = null;
 
 function getAudioContext() {
@@ -194,7 +192,7 @@ function playCorrectSound() {
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const notes = [659.25, 880, 1174.66]; // E5 -> A5 -> D6 crisp tick-chime
+  const notes = [659.25, 880, 1174.66];
   notes.forEach((freq, idx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -1463,7 +1461,6 @@ function initEvents() {
   });
 }
 
-
 function isNextButtonVisible(btnId) {
   const btn = document.getElementById(btnId);
   if (!btn) return false;
@@ -1477,7 +1474,6 @@ document.addEventListener("keydown", (e) => {
   const activeTag = document.activeElement ? document.activeElement.tagName : "";
   if (activeTag === "TEXTAREA" || activeTag === "SELECT") return;
 
-  // If currently typing in an answer input and answer is NOT yet checked, let input's own Enter handler check first
   const inputIds = ["text-ans", "recall-input", "qtype-input"];
   const focusedInput = inputIds.find(id => document.activeElement && document.activeElement.id === id);
   if (focusedInput) {
@@ -1495,7 +1491,6 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // Otherwise, if any "Next / Continue" button is visible, press Enter to go to next question/step
   const candidateNextButtons = ["btn-next-q", "btn-recall-next", "btn-mcq-next", "btn-qtype-next"];
   for (const id of candidateNextButtons) {
     if (isNextButtonVisible(id)) {
@@ -1505,7 +1500,6 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
-
 
 function renderSavedSetsManager() {
   const container = document.getElementById("saved-sets-list");
@@ -1546,9 +1540,7 @@ function renderSavedSetsManager() {
       document.getElementById("set-id-input").value = target.id;
       const reconstructed = target.rawText && target.rawText.trim()
         ? target.rawText
-        : target.items.map(it => `# ${it.topic}
-${it.word}${it.pos ? ` (${it.pos})` : ""}${it.ipa ? ` ${it.ipa}` : ""}: ${it.meaning}`).join("
-");
+        : target.items.map(it => `# ${it.topic}\n${it.word}${it.pos ? ` (${it.pos})` : ""}${it.ipa ? ` ${it.ipa}` : ""}: ${it.meaning}`).join("\n");
       document.getElementById("vocab-raw-input").value = reconstructed;
       document.getElementById("vocab-raw-input").scrollIntoView({ behavior: "smooth", block: "center" });
     });
